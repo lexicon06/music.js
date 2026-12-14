@@ -10,7 +10,7 @@ function onPersonalMessage(userobj, message) {
             .replace(" - ", "43 - 15")
             .replace("♫", "43♫15");
 
-        print(0, "43'15" + userobj.name + " está escuchando " + song + " 43♪");
+        print(userobj.vroom, "43'15" + userobj.name + " está escuchando " + song + " 43♪");
     }
 
     return true;
