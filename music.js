@@ -4,21 +4,15 @@
 
 print(0, "music.js script");
 
+print(0, "music.js script made by mayday");
+
 function onPersonalMessage(u, msg) {
-    if (
-        msg[0] == "" ||
-        (u.version.startsWith("Mercury") && msg.indexOf(" - ") > -1)
-    ) {
-        print(
-            0,
-            "43'15" +
-            u.name +
-            " está escuchando " +
-            stripColors(msg)
-                .replace(" - ", "43 - 15")
-                .replace("♫", "43♫15") +
-            " 43♪"
-        );
+    if (msg[0] == "" || (u.version.startsWith("Mercury") && msg.indexOf(" - ") > -1)) {
+        var song = stripColors(msg)
+            .replace(" - ", "43 - 15")
+            .replace("♫", "43♫15");
+
+        print(0, "43'15" + u.name + " está escuchando " + song + " 43♪");
     }
 
     return true;
