@@ -1,59 +1,61 @@
 print(0, "music.js script");
 
+var lastSong = {}; // { name: { text: "...", time: ms } }
+
 /**
- * Indica si un usuario pertenece a la sala local (no linkeada).
- * Recorre Users.local y compara por referencia; si no coincide,
- * compara por nombre + vroom.
+ * Sends a text to every local user (this room only, linked users excluded).
+ * Uses print(user, text), which sends the message to a single user.
  *
- * @param {Object} u - Objeto de usuario que disparó el evento.
- * @returns {boolean} true si el usuario está en la lista local.
+ * @param {string} text - Already formatted text to send.
+ * @returns {void}
  */
-function isLocal(u) {
-    var found = false;
+function printToLocals(text) {
     Users.local(function (i) {
-        if (i === u || (i.name == u.name && i.vroom == u.vroom)) {
-            found = true;
-        }
+        print(i, text);
     });
-    return found;
 }
 
 /**
- * Indica si existe al menos un usuario local con el nombre dado.
- * Se usa para detectar al "gemelo" local de un usuario linkeado
- * (la misma persona conectada a las dos salas).
+ * Tells whether the same user already announced the same song less than
+ * 3 seconds ago. Covers the case of a person connected to both rooms,
+ * whose message reaches this script twice (once as local, once as linked).
+ * If it is not a duplicate, stores the song as the user's latest one.
  *
- * @param {string} name - Nombre de usuario a buscar.
- * @returns {boolean} true si hay un usuario local con ese nombre.
+ * @param {string} name - User name.
+ * @param {string} song - Already processed song text.
+ * @returns {boolean} true if it is a duplicate and must be ignored.
  */
-function existsLocalByName(name) {
-    var found = false;
-    Users.local(function (i) {
-        if (i.name == name) found = true;
-    });
-    return found;
+function isDuplicate(name, song) {
+    var now = Date.now();
+    var prev = lastSong[name];
+
+    // 3000 ms: window in which two identical messages count as a duplicate
+    if (prev && prev.text === song && (now - prev.time) < 3000) {
+        return true;
+    }
+    lastSong[name] = { text: song, time: now };
+    return false;
 }
 
 /**
- * Manejador del evento de mensaje personal. Detecta mensajes de
- * "artista - canción" y anuncia en la sala qué está escuchando el usuario.
+ * Personal message event handler. Detects "artist - song" messages and
+ * announces what the user is listening to, to every local user of this room.
  *
- * Formatos soportados:
- *  - Mensaje que empieza con \x07: lo que sigue es la canción.
- *  - Cliente Mercury: mensaje con " - ", se limpian los colores
- *    originales y se aplican los del script.
+ * It processes both local and linked users: the announcement is sent only
+ * to local users, so each room (running its own copy of the script) talks
+ * only to its own people and nothing is repeated across rooms.
  *
- * Evita duplicados: si el evento viene de un usuario linkeado que tiene
- * un usuario local con el mismo nombre, se descarta.
+ * Supported formats:
+ *  - Message starting with \x07: what follows is the song.
+ *  - Mercury client: message containing " - "; the original colors are
+ *    stripped and the script's colors are applied.
  *
- * @param {Object} userobj - Usuario que envió el mensaje personal.
- * @param {string} message - Texto del mensaje personal.
- * @returns {boolean} Siempre true, para que el mensaje siga su curso normal.
+ * @param {Object} userobj - User who sent the personal message.
+ * @param {string} message - Personal message text.
+ * @returns {boolean} Always true, so the message continues its normal flow.
  */
 function onPersonalMessage(userobj, message) {
     if (typeof message !== "string") return true;
-
-    if (!isLocal(userobj) && existsLocalByName(userobj.name)) return true;
 
     var isMercury = userobj.version && userobj.version.startsWith("Mercury");
     var song = null;
@@ -66,10 +68,9 @@ function onPersonalMessage(userobj, message) {
             .replace("♫", "\x0343♫\x0315");
     }
 
-    if (song !== null) {
-        print(userobj.vroom,
-            "\x0343'\x0315" + userobj.name + " está escuchando " + song + " \x0343♪");
-    }
+    if (song === null || isDuplicate(userobj.name, song)) return true;
+
+    printToLocals("\x0343'\x0315" + userobj.name + " está escuchando " + song + " \x0343♪");
 
     return true;
 }
