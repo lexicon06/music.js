@@ -1,16 +1,22 @@
-//onPersonalMessage=function(u,msg){  if(msg[0]=="" || u.version.startsWith("Mercury") && msg.indexOf(" - ")>-1){ print(0, "43'15"+u.name+" está escuchando "+stripColors(msg).replace(" - ", "43 - 15").replace("♫", "43♫15")+" 43♪"); }; return true; }
-
-
-
 print(0, "music.js script");
 
 function onPersonalMessage(userobj, message) {
-    if (message[0] == "" || (userobj.version.startsWith("Mercury") && message.indexOf(" - ") > -1)) {
-        var song = stripColors(message)
-            .replace(" - ", "43 - 15")
-            .replace("♫", "43♫15");
+    if (typeof message !== "string") return true;
 
-        print(userobj.vroom, "43'15" + userobj.name + " está escuchando " + song + " 43♪");
+    var isMercury = userobj.version && userobj.version.startsWith("Mercury");
+    var song = null;
+
+    if (message[0] === "\x07" && message.includes(" - ")) {
+        song = message.slice(1);
+    } else if (isMercury && message.includes(" - ")) {
+        song = stripColors(message)
+            .replace(" - ", "\x0343 - \x0315")
+            .replace("♫", "\x0343♫\x0315");
+    }
+
+    if (song !== null) {
+        print(userobj.vroom,
+            "\x0343'\x0315" + userobj.name + " está escuchando " + song + " \x0343♪");
     }
 
     return true;
