@@ -1,6 +1,37 @@
 print(0, "music.js script");
 
-var lastSong = {}; // { name: { text: "...", time: ms } }
+var showMusic = true; // true = announce songs, false = silent
+var lastSong = {};    // { name: { text: "...", time: ms } }
+
+/**
+ * Help event handler. Shows the music command to admins (level 3).
+ */
+function onHelp(userobj) {
+    if (userobj.level == 3) {
+        print(userobj, "music on/off - enable or disable song announcements");
+    }
+}
+
+/**
+ * Admin commands (level 3 only):
+ *   music on  -> enables song announcements
+ *   music off -> disables song announcements
+ */
+function onCommand(userobj, command, tUser, arguments) {
+    if (userobj.level == 3 && command.startsWith("music ")) {
+        var option = command.slice(6).trim().toLowerCase();
+
+        if (option == "on") {
+            showMusic = true;
+            print(userobj, "Music announcements: ON");
+        } else if (option == "off") {
+            showMusic = false;
+            print(userobj, "Music announcements: OFF");
+        } else {
+            print(userobj, "Usage: music on/off");
+        }
+    }
+}
 
 /**
  * Sends a text to every local user (this room only, linked users excluded).
@@ -39,7 +70,8 @@ function isDuplicate(name, song) {
 
 /**
  * Personal message event handler. Detects "artist - song" messages and
- * announces what the user is listening to, to every local user of this room.
+ * announces what the user is listening to, to every local user of this room,
+ * only while showMusic is enabled.
  *
  * It processes both local and linked users: the announcement is sent only
  * to local users, so each room (running its own copy of the script) talks
@@ -56,6 +88,7 @@ function isDuplicate(name, song) {
  */
 function onPersonalMessage(userobj, message) {
     if (typeof message !== "string") return true;
+    if (!showMusic) return true; // announcements turned off by an admin
 
     var isMercury = userobj.version && userobj.version.startsWith("Mercury");
     var song = null;
