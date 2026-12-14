@@ -19,12 +19,10 @@ function onHelp(userobj) {
  */
 function onCommand(userobj, command, tUser, arguments) {
     if (userobj.level == 3 && command.startsWith("music ")) {
-        var option = command.slice(6).trim().toLowerCase();
-
-        if (option == "on") {
+        if (command.endsWith("on") && command.length == 8) {
             showMusic = true;
             print(userobj, "Music announcements: ON");
-        } else if (option == "off") {
+        } else if (command.endsWith("off") && command.length == 9) {
             showMusic = false;
             print(userobj, "Music announcements: OFF");
         } else {
