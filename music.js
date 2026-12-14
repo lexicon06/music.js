@@ -2,7 +2,7 @@
 
 
 
-print(0, "music.js script made by mayday");
+print(0, "music.js script");
 
 function onPersonalMessage(u, msg) {
     if (
