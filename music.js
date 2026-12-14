@@ -4,8 +4,6 @@
 
 print(0, "music.js script");
 
-print(0, "music.js script made by mayday");
-
 function onPersonalMessage(u, msg) {
     if (msg[0] == "" || (u.version.startsWith("Mercury") && msg.indexOf(" - ") > -1)) {
         var song = stripColors(msg)
